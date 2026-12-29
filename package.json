@@ -20,6 +20,7 @@
     "eslint-plugin-sonarjs": "^4.2.3",
     "eslint-plugin-unicorn": "^81.0.2",
     "prettier": "^3.10.3",
+    "playwright-core": "1.67.0-alpha-2026-12-17",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.79.0",
     "vite": "^8.4.6"

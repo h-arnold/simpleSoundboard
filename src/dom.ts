@@ -44,3 +44,5 @@ export const loadingText = getElement<HTMLHeadingElement>('#loadingText');
 
 export const toast = getElement<HTMLDivElement>('#toast');
 export const toastMessage = getElement<HTMLSpanElement>('#toastMsg');
+
+export const connectDeckButton = getElement<HTMLButtonElement>('#connectDeckBtn');

@@ -14,6 +14,7 @@ import {
   cancelDeleteButton,
   closeModalButton,
   confirmDeleteButton,
+  connectDeckButton,
   deleteModal,
   dropZone,
   exportButton,
@@ -27,6 +28,7 @@ import {
   titleInput,
   toggleEditButton,
 } from './dom';
+import { connectStreamDeck } from './streamdeck';
 import { exportBoard, importBoard } from './transfer';
 import { showToast } from './ui';
 
@@ -136,6 +138,8 @@ confirmDeleteButton.addEventListener('click', executeDeleteSound);
 
 exportButton.addEventListener('click', exportBoard);
 importFileInput.addEventListener('change', importBoard);
+
+connectDeckButton.addEventListener('click', connectStreamDeck);
 
 audioFileInput.addEventListener('change', () => {
   handleFileSelect(audioFileInput.files?.[0]);

@@ -121,11 +121,15 @@ export const importBoard = async (): Promise<void> => {
       const blob = await response.blob();
       await saveAudioToDB(sound.id, blob);
 
-      importedSounds.push({
+      const imported: Sound = {
         id: sound.id,
         label: sound.label,
         color: sound.color,
-      });
+      };
+      if (sound.emoji !== undefined) {
+        imported.emoji = sound.emoji;
+      }
+      importedSounds.push(imported);
     }
 
     replaceAllSounds(importedSounds);

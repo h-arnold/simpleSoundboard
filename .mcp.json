@@ -1,8 +1,10 @@
 {
   "mcpServers": {
     "playwright": {
-      "command": "npx",
-      "args": ["@playwright/mcp@latest"]
+      "type": "stdio",
+      "command": "playwright-mcp",
+      "args": ["--config", "${workspaceFolder}/.devcontainer/playwright-mcp.config.json"],
+      "tools": ["*"]
     }
   }
 }

@@ -7,8 +7,9 @@ A simple, fully local, ad-free soundboard I vibe-coded to play silly jingles I g
 ## Features
 
 - Upload audio files of your choice.
-- Assign a colour and text to your buttons.
-- Play sounds with a single click.
+- Assign a colour, text, and emoji to your buttons.
+- Play sounds with a single click; click a playing sound again to stop it, and starting another sound stops the first.
+- Connect a Streonor S15 Stream Deck over WebHID (the 🔌 button): sounds with an emoji are mapped to the deck's keys in reading order, each key showing its emoji on a black background that turns yellow while the sound plays. Pressing a key plays/stops the sound exactly like clicking the on-screen button.
 - All data is stored locally in your browser, ensuring privacy and quick access.
 - No ads, no tracking, nothing sinister whatsoever.
 - Download created soundboards as JSON files for backup or sharing.
@@ -30,6 +31,9 @@ src/
   dom.ts            Typed lookups for the static HTML elements
   ui.ts             Toast + loading overlay helpers
   types.ts          Shared interfaces
+  streamdeck.ts     Stream Deck connection, key rendering + press handling
+  deckmap.ts        Sound → Stream Deck key mapping (reading order)
+  debug.ts          ?deckDebug=1 diagnostics helper
   style.css         Custom styles (button press/playing effects)
 ```
 

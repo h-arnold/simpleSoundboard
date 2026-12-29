@@ -17,6 +17,8 @@ export const addModal = getElement<HTMLDivElement>('#addModal');
 export const addSoundForm = getElement<HTMLFormElement>('#addSoundForm');
 export const soundLabel = getElement<HTMLInputElement>('#soundLabel');
 export const soundColor = getElement<HTMLInputElement>('#soundColor');
+export const soundEmoji = getElement<HTMLInputElement>('#soundEmoji');
+export const emojiError = getElement<HTMLParagraphElement>('#emojiError');
 export const audioFileInput = getElement<HTMLInputElement>('#audioFile');
 export const fileNameDisplay = getElement<HTMLParagraphElement>('#fileNameDisplay');
 export const dropZone = getElement<HTMLLabelElement>('#dropZone');
@@ -44,3 +46,5 @@ export const loadingText = getElement<HTMLHeadingElement>('#loadingText');
 
 export const toast = getElement<HTMLDivElement>('#toast');
 export const toastMessage = getElement<HTMLSpanElement>('#toastMsg');
+
+export const connectDeckButton = getElement<HTMLButtonElement>('#connectDeckBtn');

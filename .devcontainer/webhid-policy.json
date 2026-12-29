@@ -1,0 +1,13 @@
+{
+  "WebHidAllowDevicesForUrls": [
+    {
+      "urls": ["http://localhost:5173", "http://127.0.0.1:5173"],
+      "devices": [
+        {
+          "vendor_id": 5376,
+          "product_id": 12293
+        }
+      ]
+    }
+  ]
+}

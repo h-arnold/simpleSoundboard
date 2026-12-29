@@ -5,6 +5,10 @@ export interface Sound {
   id: string;
   label: string;
   color: string;
+  /**
+  Emoji shown on the button and rendered on its Stream Deck key.
+  */
+  emoji?: string;
 }
 
 /**

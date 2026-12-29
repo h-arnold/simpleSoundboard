@@ -14,19 +14,23 @@ import {
   cancelDeleteButton,
   closeModalButton,
   confirmDeleteButton,
+  connectDeckButton,
   deleteModal,
   dropZone,
+  emojiError,
   exportButton,
   fileNameDisplay,
   importFileInput,
   openModalButton,
   saveButton,
   soundColor,
+  soundEmoji,
   soundLabel,
   titleDisplayContainer,
   titleInput,
   toggleEditButton,
 } from './dom';
+import { connectStreamDeck } from './streamdeck';
 import { exportBoard, importBoard } from './transfer';
 import { showToast } from './ui';
 
@@ -62,10 +66,38 @@ titleInput.addEventListener('keydown', (event) => {
 
 // --- Add sound modal ---
 
+const DEFAULT_EMOJI = '🔊';
+
+const EMOJI_PATTERN =
+  /[\p{Extended_Pictographic}\p{Emoji_Presentation}\p{Regional_Indicator}]|\u{20E3}/u;
+const graphemeSegmenter =
+  typeof Intl.Segmenter === 'function'
+    ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    : undefined;
+
+const isSingleEmoji = (value: string): boolean => {
+  const graphemes = [...(graphemeSegmenter?.segment(value) ?? value)];
+  return graphemes.length === 1 && EMOJI_PATTERN.test(value);
+};
+
+const getEmoji = (): string => soundEmoji.value.trim() || DEFAULT_EMOJI;
+
+const isEmojiValid = (): boolean => {
+  const isValid = isSingleEmoji(getEmoji());
+  emojiError.classList.toggle('hidden', isValid);
+  soundEmoji.setAttribute('aria-invalid', String(!isValid));
+  return isValid;
+};
+
+soundEmoji.addEventListener('input', () => {
+  isEmojiValid();
+});
+
 const openModal = (): void => {
   addSoundForm.reset();
   fileNameDisplay.classList.add('hidden');
   fileNameDisplay.textContent = '';
+  isEmojiValid();
   addModal.classList.remove('hidden');
 };
 
@@ -75,15 +107,22 @@ const closeModal = (): void => {
 
 const addNewSound = async (event: SubmitEvent): Promise<void> => {
   event.preventDefault();
-  const label = soundLabel.value.trim();
-  const color = soundColor.value;
-  const file = audioFileInput.files?.item(0);
 
+  if (!isEmojiValid()) {
+    showToast('Enter exactly one emoji character.');
+    soundEmoji.focus();
+    return;
+  }
+
+  const file = audioFileInput.files?.item(0);
   if (!file) {
     showToast('Please select an audio file.');
     return;
   }
 
+  const label = soundLabel.value.trim();
+  const color = soundColor.value;
+  const emoji = getEmoji();
   saveButton.disabled = true;
   saveButton.innerHTML = `
     <svg class="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -94,7 +133,7 @@ const addNewSound = async (event: SubmitEvent): Promise<void> => {
   try {
     const uniqueId = `sound_${Date.now()}_${crypto.randomUUID()}`;
     await saveAudioToDB(uniqueId, file);
-    addSound({ id: uniqueId, label, color });
+    addSound({ id: uniqueId, label, color, emoji });
 
     closeModal();
     renderBoard();
@@ -136,6 +175,8 @@ confirmDeleteButton.addEventListener('click', executeDeleteSound);
 
 exportButton.addEventListener('click', exportBoard);
 importFileInput.addEventListener('change', importBoard);
+
+connectDeckButton.addEventListener('click', connectStreamDeck);
 
 audioFileInput.addEventListener('change', () => {
   handleFileSelect(audioFileInput.files?.[0]);

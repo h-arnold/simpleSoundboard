@@ -1,7 +1,29 @@
 {
   "name": "Simple Soundboard",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:26",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+
+  // Rootless Docker maps container root to the host user, so the container
+  // must run as root: any other user maps to an unmapped sub-uid and loses
+  // access to the bind-mounted workspace and the USB device nodes.
+  "containerUser": "root",
   "remoteUser": "root",
+  "updateRemoteUserUID": false,
+
+  "runArgs": [
+    // Live view of the host USB device tree so Chromium's WebHID can reach
+    // the Streonor S15 (1500:3005). Requires the host udev rule from
+    // 99-streonor-s15.rules (see README.md in this directory); replugs
+    // appear automatically without restarting the container.
+    "--volume",
+    "/dev/bus/usb:/dev/bus/usb",
+    // USB device nodes are character devices with major number 189.
+    "--device-cgroup-rule=c 189:* rmw",
+    "--privileged"
+  ],
+
   "forwardPorts": [5173],
   "portsAttributes": {
     "5173": {
@@ -9,7 +31,9 @@
       "onAutoForward": "openBrowser"
     }
   },
+
   "postCreateCommand": "npm install",
+
   "customizations": {
     "vscode": {
       "extensions": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]

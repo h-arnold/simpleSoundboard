@@ -3,6 +3,7 @@ Board rendering, edit mode, and the delete flow.
 */
 
 import { getSounds, removeSound } from './config';
+import { getDeckMappings } from './deckmap';
 import { deleteAudioFromDB } from './database';
 import { deleteModal, editButtonText, emptyState, grid, toggleEditButton } from './dom';
 import {
@@ -18,11 +19,21 @@ const state: { isEditMode: boolean; soundToDeleteId: string | undefined } = {
   soundToDeleteId: undefined,
 };
 
+const soundButtons = new Map<string, HTMLButtonElement>();
+
+/**
+The on-screen button for a sound, used to mirror deck-triggered playback.
+*/
+export const getSoundButton = (id: string): HTMLButtonElement | undefined => soundButtons.get(id);
+
 export const renderBoard = (): void => {
   grid.replaceChildren();
+  soundButtons.clear();
 
   // Show the empty state only when there are no sounds.
   emptyState.classList.toggle('hidden', getSounds().length > 0);
+
+  const deckMappings = new Map(getDeckMappings().map((mapping) => [mapping.soundId, mapping]));
 
   for (const sound of getSounds()) {
     const button = document.createElement('button');
@@ -30,6 +41,13 @@ export const renderBoard = (): void => {
       state.isEditMode ? 'edit-mode-btn edit-mode' : ''
     }`;
     button.style.backgroundColor = sound.color;
+    soundButtons.set(sound.id, button);
+
+    const deckMapping = deckMappings.get(sound.id);
+    button.title =
+      deckMapping === undefined
+        ? sound.label
+        : `${sound.label} — Stream Deck row ${deckMapping.row + 1}, column ${deckMapping.col + 1}`;
 
     // Keep the playing state if re-rendering while a sound is playing.
     if (sound.id === getCurrentPlayingId()) {
@@ -42,6 +60,13 @@ export const renderBoard = (): void => {
     labelSpan.style.textShadow = '0 2px 4px rgba(0,0,0,0.5)';
     labelSpan.className = 'relative z-10 break-words max-w-full leading-tight pointer-events-none';
     button.append(labelSpan);
+
+    if (sound.emoji !== undefined && sound.emoji !== '') {
+      const emojiSpan = document.createElement('span');
+      emojiSpan.textContent = sound.emoji;
+      emojiSpan.className = 'absolute top-1 left-1 z-10 text-2xl leading-none pointer-events-none';
+      button.append(emojiSpan);
+    }
 
     if (state.isEditMode) {
       const deleteOverlay = document.createElement('div');

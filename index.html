@@ -230,6 +230,29 @@
             />
           </div>
 
+          <!-- Emoji Picker -->
+          <div>
+            <label for="soundEmoji" class="block text-sm font-medium text-slate-300 mb-1">
+              Emoji <span class="font-normal text-slate-500">— shown on the Stream Deck key</span>
+            </label>
+            <div class="flex items-center gap-3">
+              <div
+                id="emojiPreview"
+                class="h-12 w-12 flex items-center justify-center text-3xl bg-slate-900 border border-slate-600 rounded-lg select-none"
+              >
+                🔊
+              </div>
+              <input
+                type="text"
+                id="soundEmoji"
+                value="🔊"
+                maxlength="16"
+                class="w-24 bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-white text-2xl text-center focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+              />
+            </div>
+            <div id="emojiPicker" class="mt-2 grid grid-cols-8 gap-1"></div>
+          </div>
+
           <!-- Color Picker -->
           <div>
             <label for="soundColor" class="block text-sm font-medium text-slate-300 mb-1"

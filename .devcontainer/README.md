@@ -159,14 +159,14 @@ What it does:
 
 Environment overrides:
 
-| Variable          | Default                                   | Purpose                                                                                                                             |
-| ----------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `DECK_URL`        | `http://localhost:5173/simpleSoundboard/` | App URL                                                                                                                             |
-| `DECK_PROFILE`    | `/tmp/s15-connect-profile`                | Chromium profile dir                                                                                                                |
-| `DECK_DISPLAY`    | `:99`                                     | X display (started via Xvfb if unreachable)                                                                                         |
-| `DECK_HOLD_SEC`   | `0`                                       | Keep the browser open N seconds after connecting — press deck keys meanwhile; the app logs `Deck key event:` to the browser console |
-| `DECK_ROW_XY`     | `340,167`                                 | Chooser device-row offset from the window origin                                                                                    |
-| `DECK_CONNECT_XY` | `507,493`                                 | Chooser Connect-button offset from the window origin                                                                                |
+| Variable          | Default                                               | Purpose                                                                                                                                  |
+| ----------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `DECK_URL`        | `http://localhost:5173/simpleSoundboard/?deckDebug=1` | App URL (`?deckDebug=1` enables the app's `[deck]`/`[player]` debug logging)                                                             |
+| `DECK_PROFILE`    | `/tmp/s15-connect-profile`                            | Chromium profile dir                                                                                                                     |
+| `DECK_DISPLAY`    | `:99`                                                 | X display (started via Xvfb if unreachable)                                                                                              |
+| `DECK_HOLD_SEC`   | `0`                                                   | Keep the browser open N seconds after connecting — press deck keys meanwhile; `[deck]`/`[player]` diagnostics log to the browser console |
+| `DECK_ROW_XY`     | `340,167`                                             | Chooser device-row offset from the window origin                                                                                         |
+| `DECK_CONNECT_XY` | `507,493`                                             | Chooser Connect-button offset from the window origin                                                                                     |
 
 Example — connect, then hold for 60 s while you press keys on the deck:
 

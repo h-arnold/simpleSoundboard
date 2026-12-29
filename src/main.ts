@@ -17,12 +17,15 @@ import {
   connectDeckButton,
   deleteModal,
   dropZone,
+  emojiPicker,
+  emojiPreview,
   exportButton,
   fileNameDisplay,
   importFileInput,
   openModalButton,
   saveButton,
   soundColor,
+  soundEmoji,
   soundLabel,
   titleDisplayContainer,
   titleInput,
@@ -64,10 +67,70 @@ titleInput.addEventListener('keydown', (event) => {
 
 // --- Add sound modal ---
 
+const EMOJI_CHOICES = [
+  '🔊',
+  '🎵',
+  '🎶',
+  '🎸',
+  '🥁',
+  '🎺',
+  '🎻',
+  '📢',
+  '📣',
+  '🔔',
+  '🎉',
+  '🎊',
+  '👏',
+  '🙌',
+  '👍',
+  '👎',
+  '❤️',
+  '🔥',
+  '💯',
+  '⚡',
+  '🌟',
+  '✅',
+  '❌',
+  '❓',
+  '❗',
+  '💡',
+  '😂',
+  '😮',
+  '😢',
+  '😡',
+  '🤔',
+  '👀',
+];
+
+const updateEmojiPreview = (): void => {
+  const emoji = soundEmoji.value.trim();
+  emojiPreview.textContent = emoji === '' ? '🔊' : emoji;
+  for (const button of emojiPicker.querySelectorAll('button')) {
+    const isSelected = button.textContent === emoji;
+    button.classList.toggle('ring-2', isSelected);
+    button.classList.toggle('ring-indigo-400', isSelected);
+  }
+};
+
+for (const emoji of EMOJI_CHOICES) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = emoji;
+  button.className = 'text-xl p-1 rounded hover:bg-slate-700 transition-colors';
+  button.addEventListener('click', () => {
+    soundEmoji.value = emoji;
+    updateEmojiPreview();
+  });
+  emojiPicker.append(button);
+}
+
+soundEmoji.addEventListener('input', updateEmojiPreview);
+
 const openModal = (): void => {
   addSoundForm.reset();
   fileNameDisplay.classList.add('hidden');
   fileNameDisplay.textContent = '';
+  updateEmojiPreview();
   addModal.classList.remove('hidden');
 };
 
@@ -79,6 +142,7 @@ const addNewSound = async (event: SubmitEvent): Promise<void> => {
   event.preventDefault();
   const label = soundLabel.value.trim();
   const color = soundColor.value;
+  const emoji = soundEmoji.value.trim() || '🔊';
   const file = audioFileInput.files?.item(0);
 
   if (!file) {
@@ -96,7 +160,7 @@ const addNewSound = async (event: SubmitEvent): Promise<void> => {
   try {
     const uniqueId = `sound_${Date.now()}_${crypto.randomUUID()}`;
     await saveAudioToDB(uniqueId, file);
-    addSound({ id: uniqueId, label, color });
+    addSound({ id: uniqueId, label, color, emoji });
 
     closeModal();
     renderBoard();

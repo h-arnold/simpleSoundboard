@@ -21,9 +21,11 @@ RUN bash -c 'set -e \
     && nvm use 26.15.1 \
     && npm install --global --prefix /usr/local/share/nvm/current npm@12.2.3'
 
-# Chromium for WebHID hardware validation, plus USB diagnostic tools and the
+# Chromium for WebHID hardware validation, plus USB diagnostic tools, the
 # X11 tooling used by connect-deck.mjs to drive the native WebHID device
-# chooser on a virtual display (Xvfb + xdotool; imagemagick for screenshots).
+# chooser on a virtual display (Xvfb + xdotool; imagemagick for screenshots),
+# and a color emoji font so canvas-rendered deck key images show real emojis
+# instead of tofu boxes.
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get install --yes --no-install-recommends \
         chromium \
@@ -32,6 +34,7 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
         xdotool \
         x11-utils \
         imagemagick \
+        fonts-noto-color-emoji \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

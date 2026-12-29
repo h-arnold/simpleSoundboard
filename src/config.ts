@@ -44,6 +44,23 @@ export const loadConfig = (): void => {
 
 export const saveConfig = (): void => {
   localStorage.setItem(CONFIG_KEY, JSON.stringify(state.sounds));
+  for (const listener of soundsChangedListeners) {
+    listener();
+  }
+};
+
+type SoundsChangedListener = () => void;
+
+const soundsChangedListeners = new Set<SoundsChangedListener>();
+
+/**
+Register a listener fired after the sound list changes and is persisted.
+*/
+export const onSoundsChanged = (listener: SoundsChangedListener): (() => void) => {
+  soundsChangedListeners.add(listener);
+  return () => {
+    soundsChangedListeners.delete(listener);
+  };
 };
 
 export const saveTitle = (title: string): void => {

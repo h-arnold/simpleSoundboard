@@ -15,13 +15,14 @@
  *   node .devcontainer/connect-deck.mjs
  *
  * Environment overrides:
- *   DECK_URL         app URL (default http://localhost:5173/simpleSoundboard/)
+ *   DECK_URL         app URL (default http://localhost:5173/simpleSoundboard/?deckDebug=1,
+ *                    which enables the app's [deck]/[player] debug logging)
  *   DECK_PROFILE     Chromium profile dir (default /tmp/s15-connect-profile)
  *   DECK_DISPLAY     X display to use, started via Xvfb if unreachable
  *                    (default :99)
  *   DECK_HOLD_SEC    keep the browser open this many seconds after connecting
- *                    (default 0); press deck keys meanwhile — the app logs key
- *                    events to the browser console
+ *                    (default 0); press deck keys meanwhile — key events and
+ *                    playback changes are logged to the browser console
  *   DECK_ROW_XY      chooser device-row offset from the window origin
  *                    (default "340,167")
  *   DECK_CONNECT_XY  chooser Connect-button offset from the window origin
@@ -44,7 +45,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const require = createRequire(path.join(repoRoot, 'package.json'));
 const { chromium } = require('playwright-core');
 
-const URL_ = process.env.DECK_URL ?? 'http://localhost:5173/simpleSoundboard/';
+const URL_ = process.env.DECK_URL ?? 'http://localhost:5173/simpleSoundboard/?deckDebug=1';
 const PROFILE = process.env.DECK_PROFILE ?? '/tmp/s15-connect-profile';
 const DISPLAY = process.env.DECK_DISPLAY ?? ':99';
 const HOLD_SEC = Number(process.env.DECK_HOLD_SEC ?? 0);
@@ -171,6 +172,8 @@ async function main() {
   page.on('console', (msg) => {
     const text = msg.text();
     if (msg.type() === 'error' && !text.includes('favicon')) console.log('[console.error]', text);
+    // Surface the app's ?deckDebug=1 diagnostics (key events, playback changes).
+    if (text.startsWith('[deck]') || text.startsWith('[player]')) console.log(text);
   });
 
   try {

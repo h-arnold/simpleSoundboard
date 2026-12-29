@@ -1,0 +1,39 @@
+/* Custom styles for active button press effect */
+.sound-btn {
+  transition:
+    transform 0.1s ease,
+    filter 0.1s ease,
+    box-shadow 0.1s ease,
+    border 0.1s ease;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+  border: 2px solid transparent;
+}
+
+.sound-btn:active:not(.edit-mode) {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.3);
+  filter: brightness(1.2);
+}
+
+/* Active playing state */
+.sound-btn.playing {
+  transform: translateY(4px);
+  box-shadow:
+    0 0 0 rgba(0, 0, 0, 0.3),
+    inset 0 0 15px rgba(0, 0, 0, 0.3);
+  filter: brightness(1.2);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.edit-mode-btn {
+  animation: jiggle 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes jiggle {
+  0% {
+    transform: rotate(-1deg);
+  }
+  100% {
+    transform: rotate(1deg);
+  }
+}

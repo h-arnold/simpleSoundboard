@@ -14,12 +14,40 @@ A simple, fully local, ad-free soundboard I vibe-coded to play silly jingles I g
  - Download created soundboards as JSON files for backup or sharing.
  - Uploaded soundboards can be imported back into the app, allowing you to easily restore or share your custom soundboard setups.
 
-## How to access
+## Project structure
 
-### Open the app
+Built with [Vite](https://vite.dev/) + TypeScript (strict mode), linted with ESLint (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-plugin-unicorn` recommended, `eslint-plugin-sonarjs` recommended).
+
+```
+index.html          Markup only (Tailwind via CDN)
+src/
+  main.ts           Entry point: event wiring + app init
+  board.ts          Board rendering, edit mode, delete flow
+  player.ts         Audio playback + object URL cache
+  config.ts         Board metadata in localStorage (sounds, title)
+  db.ts             Audio blob storage in IndexedDB
+  transfer.ts       Export/import board as JSON (base64 audio)
+  dom.ts            Typed lookups for the static HTML elements
+  ui.ts             Toast + loading overlay helpers
+  types.ts          Shared interfaces
+  style.css         Custom styles (button press/playing effects)
+```
+
+## Development
+
+Requires Node.js 22+. Alternatively, open the folder in VS Code and use the included devcontainer ("Reopen in Container") — it provides Node and runs `npm install` automatically.
+
+```sh
+npm install        # install dependencies
+npm run dev        # start the dev server (http://localhost:5173)
+npm run typecheck  # strict TypeScript check
+npm run lint       # ESLint
+npm run build      # typecheck + production build into dist/
+npm run preview    # serve the production build locally
+```
+
+## Deployment
+
+The app is built with Vite, so the repository-root `index.html` is a dev entry point, not a standalone file — the old "download `index.html` and open it in your browser" workflow no longer applies. To publish the app (e.g. to GitHub Pages), run `npm run build` and publish the contents of `dist/`.
 
 [Open the app](https://h-arnold.github.io/simpleSoundboard/)
-
-### Download the html file
-
-Download the `index.html` file from the repository and open it in your web browser. This will allow you to use the soundboard locally on your device.

@@ -6,17 +6,17 @@ A simple, fully local, ad-free soundboard I vibe-coded to play silly jingles I g
 
 ## Features
 
- - Upload audio files of your choice.
- - Assign a colour and text to your buttons.
- - Play sounds with a single click.
- - All data is stored locally in your browser, ensuring privacy and quick access.
- - No ads, no tracking, nothing sinister whatsoever.
- - Download created soundboards as JSON files for backup or sharing.
- - Uploaded soundboards can be imported back into the app, allowing you to easily restore or share your custom soundboard setups.
+- Upload audio files of your choice.
+- Assign a colour and text to your buttons.
+- Play sounds with a single click.
+- All data is stored locally in your browser, ensuring privacy and quick access.
+- No ads, no tracking, nothing sinister whatsoever.
+- Download created soundboards as JSON files for backup or sharing.
+- Uploaded soundboards can be imported back into the app, allowing you to easily restore or share your custom soundboard setups.
 
 ## Project structure
 
-Built with [Vite](https://vite.dev/) + TypeScript (strict mode), linted with ESLint (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-plugin-unicorn` recommended, `eslint-plugin-sonarjs` recommended).
+Built with [Vite](https://vite.dev/) + TypeScript (strict mode), linted with ESLint (`@eslint/js` recommended, `typescript-eslint` recommended, `eslint-plugin-unicorn` recommended, `eslint-plugin-sonarjs` recommended) and formatted with [Prettier](https://prettier.io/) (see `.prettierrc.json`; `eslint-config-prettier` keeps the two from conflicting).
 
 ```
 index.html          Markup only (Tailwind via CDN)
@@ -25,7 +25,7 @@ src/
   board.ts          Board rendering, edit mode, delete flow
   player.ts         Audio playback + object URL cache
   config.ts         Board metadata in localStorage (sounds, title)
-  db.ts             Audio blob storage in IndexedDB
+  database.ts       Audio blob storage in IndexedDB
   transfer.ts       Export/import board as JSON (base64 audio)
   dom.ts            Typed lookups for the static HTML elements
   ui.ts             Toast + loading overlay helpers
@@ -42,6 +42,8 @@ npm install        # install dependencies
 npm run dev        # start the dev server (http://localhost:5173)
 npm run typecheck  # strict TypeScript check
 npm run lint       # ESLint
+npm run format     # format all files with Prettier
+npm run format:check  # verify formatting without writing
 npm run build      # typecheck + production build into dist/
 npm run preview    # serve the production build locally
 ```

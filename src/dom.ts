@@ -1,7 +1,7 @@
 /**
- * Typed lookups for the static elements in index.html.
- * Throws at startup if the markup and these selectors drift apart.
- */
+Typed lookups for the static elements in index.html.
+Throws at startup if the markup and these selectors drift apart.
+*/
 const getElement = <T extends HTMLElement>(selector: string): T => {
   const element = document.querySelector<T>(selector);
   if (element === null) {

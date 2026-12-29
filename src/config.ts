@@ -1,7 +1,7 @@
 /**
- * Board metadata (sound list + title) persisted in localStorage.
- * Audio blobs themselves live in IndexedDB (see db.ts).
- */
+Board metadata (sound list + title) persisted in localStorage.
+Audio blobs themselves live in IndexedDB (see database.ts).
+*/
 
 import { boardTitle, titleInput } from './dom';
 import type { Sound } from './types';
@@ -11,26 +11,28 @@ const TITLE_KEY = 'soundboard_title';
 
 export const DEFAULT_TITLE = 'Custom Soundboard';
 
-let sounds: Sound[] = [];
-let currentTitle = DEFAULT_TITLE;
+const state: { sounds: Sound[]; currentTitle: string } = {
+  sounds: [],
+  currentTitle: DEFAULT_TITLE,
+};
 
 const applyTitle = (title: string): void => {
-  currentTitle = title;
+  state.currentTitle = title;
   boardTitle.textContent = title;
   titleInput.value = title;
 };
 
-export const getSounds = (): Sound[] => sounds;
+export const getSounds = (): Sound[] => state.sounds;
 
-export const getCurrentTitle = (): string => currentTitle;
+export const getCurrentTitle = (): string => state.currentTitle;
 
 export const loadConfig = (): void => {
   const savedSounds = localStorage.getItem(CONFIG_KEY);
   if (savedSounds !== null) {
     try {
-      sounds = JSON.parse(savedSounds) as Sound[];
+      state.sounds = JSON.parse(savedSounds) as Sound[];
     } catch {
-      sounds = [];
+      state.sounds = [];
     }
   }
 
@@ -41,7 +43,7 @@ export const loadConfig = (): void => {
 };
 
 export const saveConfig = (): void => {
-  localStorage.setItem(CONFIG_KEY, JSON.stringify(sounds));
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(state.sounds));
 };
 
 export const saveTitle = (title: string): void => {
@@ -50,16 +52,16 @@ export const saveTitle = (title: string): void => {
 };
 
 export const addSound = (sound: Sound): void => {
-  sounds.push(sound);
+  state.sounds.push(sound);
   saveConfig();
 };
 
 export const removeSound = (id: string): void => {
-  sounds = sounds.filter((sound) => sound.id !== id);
+  state.sounds = state.sounds.filter((sound) => sound.id !== id);
   saveConfig();
 };
 
 export const replaceAllSounds = (newSounds: Sound[]): void => {
-  sounds = newSounds;
+  state.sounds = newSounds;
   saveConfig();
 };

@@ -1,39 +1,51 @@
 /**
- * Playback state: one sound plays at a time, with object URLs cached
- * per sound id so repeated plays don't re-read from IndexedDB.
- */
+Playback state: one sound plays at a time, with object URLs cached
+per sound id so repeated plays don't re-read from IndexedDB.
+*/
 
-import { getAudioFromDB } from './db';
+import { getAudioFromDB } from './database';
 import { showToast } from './ui';
 
-let currentAudio: HTMLAudioElement | undefined;
-let currentPlayingId: string | undefined;
-let currentPlayingButton: HTMLButtonElement | undefined;
+const state: {
+  currentAudio: HTMLAudioElement | undefined;
+  currentPlayingId: string | undefined;
+  currentPlayingButton: HTMLButtonElement | undefined;
+} = {
+  currentAudio: undefined,
+  currentPlayingId: undefined,
+  currentPlayingButton: undefined,
+};
 
 const audioCache = new Map<string, string>();
 
-export const getCurrentPlayingId = (): string | undefined => currentPlayingId;
+export const getCurrentPlayingId = (): string | undefined => state.currentPlayingId;
 
-/** Called when the board re-renders while a sound is playing. */
+/**
+Called when the board re-renders while a sound is playing.
+*/
 export const setCurrentPlayingButton = (button: HTMLButtonElement): void => {
-  currentPlayingButton = button;
+  state.currentPlayingButton = button;
 };
 
 export const stopCurrentAudio = (): void => {
-  if (currentAudio !== undefined) {
-    currentAudio.pause();
-    currentAudio.currentTime = 0;
+  if (state.currentAudio !== undefined) {
+    state.currentAudio.pause();
+    state.currentAudio.currentTime = 0;
   }
-  currentPlayingButton?.classList.remove('playing');
-  currentPlayingId = undefined;
-  currentPlayingButton = undefined;
-  currentAudio = undefined;
+  state.currentPlayingButton?.classList.remove('playing');
+  state.currentPlayingId = undefined;
+  state.currentPlayingButton = undefined;
+  state.currentAudio = undefined;
 };
 
 export const playSound = async (id: string, buttonElement: HTMLButtonElement): Promise<void> => {
   try {
     // Clicking the currently playing sound stops it.
-    if (currentPlayingId === id && currentAudio !== undefined && !currentAudio.paused) {
+    if (
+      state.currentPlayingId === id &&
+      state.currentAudio !== undefined &&
+      !state.currentAudio.paused
+    ) {
       stopCurrentAudio();
       return;
     }
@@ -52,26 +64,31 @@ export const playSound = async (id: string, buttonElement: HTMLButtonElement): P
       audioCache.set(id, audioUrl);
     }
 
-    currentAudio = new Audio(audioUrl);
-    currentPlayingId = id;
-    currentPlayingButton = buttonElement;
+    const audio = new Audio(audioUrl);
+    state.currentAudio = audio;
+    state.currentPlayingId = id;
+    state.currentPlayingButton = buttonElement;
 
     buttonElement.classList.add('playing');
 
-    currentAudio.addEventListener('ended', () => {
+    audio.addEventListener('ended', () => {
       // Double check we haven't switched sounds since this one started.
-      if (currentPlayingId === id) {
-        buttonElement.classList.remove('playing');
-        currentPlayingId = undefined;
-        currentPlayingButton = undefined;
+      if (state.currentPlayingId !== id) {
+        return;
       }
+
+      buttonElement.classList.remove('playing');
+      state.currentPlayingId = undefined;
+      state.currentPlayingButton = undefined;
     });
 
-    currentAudio.play().catch((error: unknown) => {
+    try {
+      await audio.play();
+    } catch (error) {
       console.error('Playback failed:', error);
       showToast('Playback blocked by browser.');
       stopCurrentAudio();
-    });
+    }
   } catch (error) {
     console.error('Error playing sound:', error);
     stopCurrentAudio();
@@ -80,10 +97,12 @@ export const playSound = async (id: string, buttonElement: HTMLButtonElement): P
 
 export const releaseAudio = (id: string): void => {
   const audioUrl = audioCache.get(id);
-  if (audioUrl !== undefined) {
-    URL.revokeObjectURL(audioUrl);
-    audioCache.delete(id);
+  if (audioUrl === undefined) {
+    return;
   }
+
+  URL.revokeObjectURL(audioUrl);
+  audioCache.delete(id);
 };
 
 export const clearAudioCache = (): void => {

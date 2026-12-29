@@ -1,16 +1,10 @@
 /**
- * Export/import of the whole board as a JSON file with base64-embedded audio.
- */
+Export/import of the whole board as a JSON file with base64-embedded audio.
+*/
 
 import { renderBoard } from './board';
-import {
-  DEFAULT_TITLE,
-  getCurrentTitle,
-  getSounds,
-  replaceAllSounds,
-  saveTitle,
-} from './config';
-import { clearAudioDB, getAudioFromDB, saveAudioToDB } from './db';
+import { DEFAULT_TITLE, getCurrentTitle, getSounds, replaceAllSounds, saveTitle } from './config';
+import { clearAudioDB, getAudioFromDB, saveAudioToDB } from './database';
 import { importFileInput } from './dom';
 import { clearAudioCache, stopCurrentAudio } from './player';
 import type { BoardExport, Sound } from './types';
@@ -48,10 +42,12 @@ export const exportBoard = async (): Promise<void> => {
 
     for (const sound of sounds) {
       const blob = await getAudioFromDB(sound.id);
-      if (blob !== undefined) {
-        const audioData = await blobToBase64(blob);
-        exportData.sounds.push({ ...sound, audioData });
+      if (blob === undefined) {
+        continue;
       }
+
+      const audioData = await blobToBase64(blob);
+      exportData.sounds.push({ ...sound, audioData });
     }
 
     const jsonString = JSON.stringify(exportData);
@@ -60,7 +56,9 @@ export const exportBoard = async (): Promise<void> => {
 
     const anchor = document.createElement('a');
     anchor.href = url;
-    const safeName = getCurrentTitle().replaceAll(/[^a-z\d]/gi, '_').toLowerCase();
+    const safeName = getCurrentTitle()
+      .replaceAll(/[^a-z\d]/gi, '_')
+      .toLowerCase();
     anchor.download = `${safeName || 'soundboard'}_backup.json`;
 
     document.body.append(anchor);
@@ -114,18 +112,20 @@ export const importBoard = async (): Promise<void> => {
 
     const importedSounds: Sound[] = [];
     for (const sound of data.sounds) {
-      if (sound.audioData) {
-        // Convert base64 back to a Blob.
-        const response = await fetch(sound.audioData);
-        const blob = await response.blob();
-        await saveAudioToDB(sound.id, blob);
-
-        importedSounds.push({
-          id: sound.id,
-          label: sound.label,
-          color: sound.color,
-        });
+      if (!sound.audioData) {
+        continue;
       }
+
+      // Convert base64 back to a Blob.
+      const response = await fetch(sound.audioData);
+      const blob = await response.blob();
+      await saveAudioToDB(sound.id, blob);
+
+      importedSounds.push({
+        id: sound.id,
+        label: sound.label,
+        color: sound.color,
+      });
     }
 
     replaceAllSounds(importedSounds);

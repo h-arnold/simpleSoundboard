@@ -1,4 +1,5 @@
 import eslint from '@eslint/js';
+import eslintConfigPrettier from 'eslint-config-prettier';
 import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
@@ -9,7 +10,7 @@ export default tseslint.config(
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
-  unicorn.configs['flat/recommended'],
+  unicorn.configs.recommended,
   sonarjs.configs.recommended,
   {
     files: ['**/*.ts'],
@@ -19,4 +20,6 @@ export default tseslint.config(
       'sonarjs/no-duplicate-string': 'off',
     },
   },
+  // Must stay last: disables ESLint rules that conflict with Prettier.
+  eslintConfigPrettier,
 );

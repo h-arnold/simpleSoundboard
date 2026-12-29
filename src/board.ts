@@ -1,16 +1,10 @@
 /**
- * Board rendering, edit mode, and the delete flow.
- */
+Board rendering, edit mode, and the delete flow.
+*/
 
 import { getSounds, removeSound } from './config';
-import { deleteAudioFromDB } from './db';
-import {
-  deleteModal,
-  editButtonText,
-  emptyState,
-  grid,
-  toggleEditButton,
-} from './dom';
+import { deleteAudioFromDB } from './database';
+import { deleteModal, editButtonText, emptyState, grid, toggleEditButton } from './dom';
 import {
   getCurrentPlayingId,
   playSound,
@@ -19,8 +13,10 @@ import {
   stopCurrentAudio,
 } from './player';
 
-let isEditMode = false;
-let soundToDeleteId: string | undefined;
+const state: { isEditMode: boolean; soundToDeleteId: string | undefined } = {
+  isEditMode: false,
+  soundToDeleteId: undefined,
+};
 
 export const renderBoard = (): void => {
   grid.replaceChildren();
@@ -31,7 +27,7 @@ export const renderBoard = (): void => {
   for (const sound of getSounds()) {
     const button = document.createElement('button');
     button.className = `sound-btn relative flex items-center justify-center p-4 rounded-2xl w-full aspect-square md:aspect-auto md:h-32 text-center text-white font-bold text-lg md:text-xl overflow-hidden group select-none ${
-      isEditMode ? 'edit-mode-btn edit-mode' : ''
+      state.isEditMode ? 'edit-mode-btn edit-mode' : ''
     }`;
     button.style.backgroundColor = sound.color;
 
@@ -44,11 +40,10 @@ export const renderBoard = (): void => {
     const labelSpan = document.createElement('span');
     labelSpan.textContent = sound.label;
     labelSpan.style.textShadow = '0 2px 4px rgba(0,0,0,0.5)';
-    labelSpan.className =
-      'relative z-10 break-words max-w-full leading-tight pointer-events-none';
+    labelSpan.className = 'relative z-10 break-words max-w-full leading-tight pointer-events-none';
     button.append(labelSpan);
 
-    if (isEditMode) {
+    if (state.isEditMode) {
       const deleteOverlay = document.createElement('div');
       deleteOverlay.className =
         'absolute inset-0 bg-red-600/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20 cursor-pointer';
@@ -61,7 +56,7 @@ export const renderBoard = (): void => {
     }
 
     button.addEventListener('click', () => {
-      if (isEditMode) {
+      if (state.isEditMode) {
         requestDeleteSound(sound.id);
       } else {
         playSound(sound.id, button);
@@ -69,10 +64,12 @@ export const renderBoard = (): void => {
     });
 
     button.addEventListener('touchstart', (event) => {
-      if (!isEditMode) {
-        event.preventDefault();
-        playSound(sound.id, button);
+      if (state.isEditMode) {
+        return;
       }
+
+      event.preventDefault();
+      playSound(sound.id, button);
     });
 
     grid.append(button);
@@ -80,8 +77,8 @@ export const renderBoard = (): void => {
 };
 
 export const toggleEditMode = (): void => {
-  isEditMode = !isEditMode;
-  if (isEditMode) {
+  state.isEditMode = !state.isEditMode;
+  if (state.isEditMode) {
     toggleEditButton.classList.replace('bg-slate-700', 'bg-red-600');
     toggleEditButton.classList.replace('hover:bg-slate-600', 'hover:bg-red-500');
     editButtonText.textContent = 'Done';
@@ -94,20 +91,20 @@ export const toggleEditMode = (): void => {
 };
 
 const requestDeleteSound = (id: string): void => {
-  soundToDeleteId = id;
+  state.soundToDeleteId = id;
   deleteModal.classList.remove('hidden');
 };
 
 export const closeDeleteModal = (): void => {
-  soundToDeleteId = undefined;
+  state.soundToDeleteId = undefined;
   deleteModal.classList.add('hidden');
 };
 
 export const executeDeleteSound = async (): Promise<void> => {
-  if (soundToDeleteId === undefined) {
+  if (state.soundToDeleteId === undefined) {
     return;
   }
-  const id = soundToDeleteId;
+  const id = state.soundToDeleteId;
   closeDeleteModal();
 
   // Stop playback if the playing sound is the one being deleted.

@@ -1,22 +1,11 @@
 /**
- * Entry point: wires up all UI events and initializes the app.
- * Module scripts are deferred, so the DOM is ready when this runs.
- */
+Entry point: wires up all UI events and initializes the app.
+Module scripts are deferred, so the DOM is ready when this runs.
+*/
 
-import {
-  closeDeleteModal,
-  executeDeleteSound,
-  renderBoard,
-  toggleEditMode,
-} from './board';
-import {
-  addSound,
-  DEFAULT_TITLE,
-  getCurrentTitle,
-  loadConfig,
-  saveTitle,
-} from './config';
-import { initDB, saveAudioToDB } from './db';
+import { closeDeleteModal, executeDeleteSound, renderBoard, toggleEditMode } from './board';
+import { addSound, DEFAULT_TITLE, getCurrentTitle, loadConfig, saveTitle } from './config';
+import { initDB, saveAudioToDB } from './database';
 import {
   addModal,
   addSoundForm,
@@ -63,10 +52,12 @@ titleInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
     titleInput.blur();
   }
-  if (event.key === 'Escape') {
-    titleInput.value = getCurrentTitle();
-    titleInput.blur();
+  if (event.key !== 'Escape') {
+    return;
   }
+
+  titleInput.value = getCurrentTitle();
+  titleInput.blur();
 });
 
 // --- Add sound modal ---
@@ -119,7 +110,7 @@ const addNewSound = async (event: SubmitEvent): Promise<void> => {
 
 // --- File selection (picker + drag & drop) ---
 
-const handleFileSelect = (file: File | null | undefined): void => {
+const handleFileSelect = (file: File | undefined): void => {
   if (file) {
     const dataTransfer = new DataTransfer();
     dataTransfer.items.add(file);
@@ -147,7 +138,7 @@ exportButton.addEventListener('click', exportBoard);
 importFileInput.addEventListener('change', importBoard);
 
 audioFileInput.addEventListener('change', () => {
-  handleFileSelect(audioFileInput.files?.item(0));
+  handleFileSelect(audioFileInput.files?.[0]);
 });
 
 addModal.addEventListener('click', (event) => {
